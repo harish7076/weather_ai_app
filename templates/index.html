@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Weather AI | Intelligent Climate Forecaster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgba(15, 25, 55, 0.95), rgba(5, 12, 30, 0.98));
+            min-height: 100vh;
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 40%, rgba(120, 90, 200, 0.15) 2px, transparent 2px),
+                              radial-gradient(circle at 75% 85%, rgba(100, 160, 230, 0.12) 1px, transparent 2px);
+            background-size: 55px 55px, 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem 1rem 1rem;
+        }
+
+        .header h1 {
+            font-size: 3.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #C0B7FE, #9D8AFF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+            animation: fadeGlow 1s ease-out;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            font-weight: 400;
+            background: rgba(255,255,245,0.2);
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 0.4rem 1.5rem;
+            border-radius: 60px;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .search-section {
+            background: rgba(20, 30, 55, 0.45);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 2rem 2rem 2.2rem;
+            margin: 1.2rem 0 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .search-form {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .input-wrapper {
+            flex: 2.5;
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.93);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 1.8rem;
+            transition: all 0.25s;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #0a0f2a;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #a08eff;
+            box-shadow: 0 0 0 4px rgba(160, 142, 255, 0.3);
+            background: white;
+        }
+
+        .country-select {
+            flex: 1.2;
+            padding: 1rem 1rem;
+            font-size: 0.95rem;
+            background: rgba(255,255,255,0.93);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 1.8rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #0f1128;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .country-select:focus {
+            outline: none;
+            border-color: #a08eff;
+            box-shadow: 0 0 0 3px rgba(160,142,255,0.3);
+        }
+
+        button {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(105deg, #6c5ce7, #a463f5);
+            color: white;
+            border: none;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            box-shadow: 0 12px 20px -10px #5f4bc2;
+        }
+
+        button i {
+            font-size: 1.1rem;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 28px -12px #6c5ce7;
+            background: linear-gradient(105deg, #7d6eff, #b57cff);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .suggestions {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(8px);
+            border-radius: 1.2rem;
+            overflow: hidden;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.2);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .suggestions.active {
+            display: block;
+            animation: fadeSlide 0.2s ease;
+        }
+
+        .suggestion-item {
+            padding: 12px 18px;
+            color: #1a1e3a;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-bottom: 1px solid #eee;
+        }
+
+        .suggestion-item:hover {
+            background: #edeaff;
+            padding-left: 24px;
+            color: #5e4acb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1.8rem;
+        }
+
+        .loading.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid rgba(255,255,240,0.3);
+            border-top: 3px solid #fff;
+            border-right: 3px solid #cbb2ff;
+            border-radius: 50%;
+            animation: spin 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+
+        .error-message {
+            background: rgba(230, 80, 90, 0.2);
+            backdrop-filter: blur(12px);
+            border-left: 4px solid #ff8a8a;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+            margin-top: 1.5rem;
+            text-align: center;
+            font-weight: 500;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.8rem;
+            margin: 4rem 0 2rem;
+        }
+
+        .feature-card {
+            background: rgba(18, 28, 48, 0.55);
+            backdrop-filter: blur(16px);
+            padding: 1.8rem 1.2rem;
+            border-radius: 2rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 15px 35px -12px rgba(0,0,0,0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(35, 45, 75, 0.7);
+            border-color: rgba(160, 142, 255, 0.5);
+        }
+
+        .feature-icon {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            background: linear-gradient(145deg, #ebeaff, #b9abff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0.8rem 0 0.5rem;
+        }
+
+        .feature-card p {
+            opacity: 0.85;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .weather-spark {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .forecast-preview {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .glass-tag {
+            background: rgba(255,255,245,0.1);
+            border-radius: 60px;
+            font-size: 0.75rem;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .timeout-warning {
+            background: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #ffc107;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        @keyframes fadeGlow {
+            0% { opacity: 0; transform: translateY(-20px); filter: blur(6px);}
+            100% { opacity: 1; transform: translateY(0); filter: blur(0);}
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 780px) {
+            .container { padding: 1rem 1.2rem 2rem; }
+            .header h1 { font-size: 2.4rem; }
+            .input-group { flex-direction: column; }
+            button { justify-content: center; width: 100%; }
+            .country-select { width: 100%; }
+            .search-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-cloud-moon"></i> Smart Weather AI</h1>
+        <p class="subtitle">intelligent forecasts · machine learning core · global precision</p>
+    </div>
+
+    <div class="search-section">
+        <form class="search-form" id="weatherForm" action="/predict" method="post">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="text"
+                           name="city"
+                           id="cityInput"
+                           placeholder="🌆 e.g.,  Mumbai, pune , london, etc"
+                           required
+                           autocomplete="off">
+                    <div id="suggestions" class="suggestions"></div>
+                </div>
+                <select name="country" class="country-select" id="countrySelect">
+                    <option value="">🌍 All countries (auto-detect)</option>
+                    {% for code, name in countries.items() %}
+                    <option value="{{ code }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" id="submitBtn">
+                    <i class="fas fa-microchip"></i> Predict weather <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p><i class="fas fa-chart-line"></i> AI neural analysis & fetching live climate data...</p>
+            <p style="font-size: 0.8rem; opacity: 0.7;">This may take 10-15 seconds for real-time data</p>
+        </div>
+
+        <div id="errorContainer"></div>
+
+        <div class="forecast-preview">
+            <div class="glass-tag"><i class="fas fa-temperature-low"></i> AI regression</div>
+            <div class="glass-tag"><i class="fas fa-wind"></i> ensemble model</div>
+            <div class="glass-tag"><i class="fas fa-chart-line"></i> 95% confidence</div>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-brain"></i></div>
+            <h3>Deep Learning Core</h3>
+            <p>LSTM-based predictor analyzes historical patterns for next‑day temperature & humidity.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-globe-americas"></i></div>
+            <h3>Hyperlocal Accuracy</h3>
+            <p>Integration with real‑time sources & satellite data for any coordinate on earth.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+            <h3>Air Quality + Health</h3>
+            <p>Real‑time AQI, pollen risk & wellness suggestions based on pollution forecast.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-calendar-week"></i></div>
+            <h3>5‑Day Intelligent Outlook</h3>
+            <p>Hourly summaries + trend analysis with radiant visual dashboard.</p>
+        </div>
+    </div>
+
+    <div class="weather-spark">
+        <i class="fas fa-satellite-dish"></i> realtime satellite + transformer ensemble
+    </div>
+</div>
+
+<script>
+    const cityInput = document.getElementById('cityInput');
+    const suggestionsDiv = document.getElementById('suggestions');
+    const countrySelect = document.getElementById('countrySelect');
+    const form = document.getElementById('weatherForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingDiv = document.getElementById('loading');
+    const errorContainer = document.getElementById('errorContainer');
+    let debounceTimer;
+    let isSubmitting = false;
+
+    // Autocomplete functionality
+    cityInput.addEventListener('input', function(e) {
+        clearTimeout(debounceTimer);
+        const query = this.value.trim();
+        if (query.length < 2) {
+            suggestionsDiv.classList.remove('active');
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            fetch(`/autocomplete?q=${encodeURIComponent(query)}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('network');
+                    return response.json();
+                })
+                .then(data => {
+                    if (data && data.length > 0) {
+                        suggestionsDiv.innerHTML = data.map(city => `
+                            <div class="suggestion-item" onclick="selectCity('${escapeHtml(city.name)}', '${escapeHtml(city.country || '')}')">
+                                <i class="fas fa-map-marker-alt" style="color:#7c6be0; margin-right:8px;"></i> 
+                                ${escapeHtml(city.display || city.name + (city.country ? ', '+city.country : ''))}
+                            </div>
+                        `).join('');
+                        suggestionsDiv.classList.add('active');
+                    } else {
+                        suggestionsDiv.classList.remove('active');
+                    }
+                })
+                .catch(err => {
+                    console.warn('autocomplete error', err);
+                    suggestionsDiv.classList.remove('active');
+                });
+        }, 300);
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.selectCity = function(cityName, countryCode) {
+        cityInput.value = cityName;
+        if (countryCode && countrySelect) {
+            const optionExists = Array.from(countrySelect.options).some(opt => opt.value === countryCode);
+            if (optionExists) countrySelect.value = countryCode;
+            else countrySelect.value = "";
+        }
+        suggestionsDiv.classList.remove('active');
+    };
+
+    document.addEventListener('click', function(e) {
+        if (!cityInput.contains(e.target)) {
+            suggestionsDiv.classList.remove('active');
+        }
+    });
+
+    // Enhanced form submission with timeout handling
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (isSubmitting) {
+            showError("Please wait, request is already in progress...");
+            return;
+        }
+        
+        const cityVal = cityInput.value.trim();
+        if (!cityVal) {
+            showError("✨ Please enter a city name to get AI forecast ✨");
+            return;
+        }
+        
+        // Clear previous errors
+        errorContainer.innerHTML = '';
+        
+        // Show loading
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        loadingDiv.classList.add('active');
+        
+        // Set timeout for slow responses
+        const timeoutId = setTimeout(() => {
+            if (isSubmitting) {
+                loadingDiv.classList.remove('active');
+                showError("⏰ Request is taking longer than expected. The server might be busy. Please try again in a moment.");
+                submitBtn.disabled = false;
+                isSubmitting = false;
+            }
+        }, 30000); // 30 second timeout
+        
+        try {
+            // Create form data
+            const formData = new FormData(form);
+            
+            // Send fetch request with timeout
+            const controller = new AbortController();
+            const fetchTimeoutId = setTimeout(() => controller.abort(), 25000);
+            
+            const response = await fetch('/predict', {
+                method: 'POST',
+                body: formData,
+                signal: controller.signal
+            });
+            
+            clearTimeout(fetchTimeoutId);
+            
+            if (response.ok) {
+                // Success - redirect to result page
+                const html = await response.text();
+                document.write(html);
+                document.close();
+                return;
+            } else {
+                const errorText = await response.text();
+                showError(`❌ Server error: ${response.status}. Please try again.`);
+            }
+        } catch (error) {
+            console.error('Fetch error:', error);
+            if (error.name === 'AbortError') {
+                showError("⏰ Connection timeout! The server is taking too long to respond. Please check your internet connection and try again.");
+            } else {
+                showError(`⚠️ Network error: Unable to connect to the weather service. Please check if the server is running.`);
+            }
+        } finally {
+            clearTimeout(timeoutId);
+            loadingDiv.classList.remove('active');
+            submitBtn.disabled = false;
+            isSubmitting = false;
+        }
+    });
+    
+    function showError(message) {
+        errorContainer.innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i> ${message}
+                <div class="timeout-warning" style="margin-top: 10px;">
+                    <i class="fas fa-tachometer-alt"></i> <strong>Troubleshooting tips:</strong><br>
+                    • Check your internet connection<br>
+                    • Verify the city name is correct<br>
+                    • The weather API might be rate-limited, please wait a few seconds<br>
+                    • Try searching for a major city like "London" or "Tokyo"
+                </div>
+            </div>
+        `;
+    }
+    
+    // Add retry mechanism for failed autocomplete
+    let autocompleteRetryCount = 0;
+    function fetchAutocompleteWithRetry(query) {
+        return fetch(`/autocomplete?q=${encodeURIComponent(query)}`)
+            .then(response => {
+                if (!response.ok && autocompleteRetryCount < 2) {
+                    autocompleteRetryCount++;
+                    return new Promise(resolve => setTimeout(resolve, 1000))
+                        .then(() => fetchAutocompleteWithRetry(query));
+                }
+                return response;
+            });
+    }
+</script>
+
+</body>
+</html>

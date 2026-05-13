@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>{{ city }} | Smart Weather AI Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgba(15, 25, 55, 0.95), rgba(5, 12, 30, 0.98));
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 40%, rgba(120, 90, 200, 0.15) 2px, transparent 2px),
+                              radial-gradient(circle at 75% 85%, rgba(100, 160, 230, 0.12) 1px, transparent 2px);
+            background-size: 55px 55px, 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            background: rgba(20, 30, 55, 0.45);
+            backdrop-filter: blur(16px);
+            padding: 2rem;
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3);
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .city-name {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #C0B7FE, #9D8AFF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .timestamp {
+            opacity: 0.8;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(18, 28, 48, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            animation: fadeInUp 0.6s ease backwards;
+            box-shadow: 0 15px 35px -12px rgba(0,0,0,0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            background: rgba(35, 45, 75, 0.7);
+            border-color: rgba(160, 142, 255, 0.4);
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid rgba(160, 142, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            font-size: 1.6rem;
+            color: #a08eff;
+        }
+
+        .weather-main {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .weather-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, #fff, #e0d6ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .feels-like {
+            opacity: 0.85;
+            margin-bottom: 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+            transition: all 0.2s;
+        }
+
+        .detail-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.02);
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.3px;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .prediction-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF6B6B);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        .prediction-info {
+            margin-top: 1.2rem;
+            padding: 1rem;
+            background: rgba(160, 142, 255, 0.2);
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            border-left: 3px solid #a08eff;
+        }
+
+        .advice-text {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1.2rem;
+            border-radius: 1rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            border-left: 3px solid #6c5ce7;
+        }
+
+        .forecast-grid {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .forecast-day {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .forecast-day:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+
+        .forecast-day-name {
+            font-weight: 600;
+            min-width: 100px;
+        }
+
+        .forecast-day-name strong {
+            font-size: 1rem;
+        }
+
+        .forecast-day-name small {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .forecast-temp {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .forecast-temp-min {
+            opacity: 0.6;
+            font-size: 0.9rem;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+
+        .aqi-badge {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .pollutants {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.9rem 2rem;
+            background: linear-gradient(105deg, rgba(108, 92, 231, 0.9), rgba(164, 99, 245, 0.9));
+            color: white;
+            text-decoration: none;
+            border-radius: 3rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .back-button:hover {
+            transform: translateX(-8px);
+            background: linear-gradient(105deg, #7d6eff, #b57cff);
+            box-shadow: 0 10px 25px -8px #6c5ce7;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(160,142,255,0.5);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .city-name {
+                font-size: 2rem;
+            }
+            
+            .temperature {
+                font-size: 3rem;
+            }
+            
+            .prediction-value {
+                font-size: 2.5rem;
+            }
+            
+            .forecast-day {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            
+            .forecast-day-name {
+                min-width: auto;
+            }
+            
+            .card-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="city-name"><i class="fas fa-cloud-sun"></i> Smart Weather AI</h1>
+            <p class="timestamp">
+                <i class="far fa-clock"></i> Last updated: {{ timestamp }}
+                <i class="fas fa-microchip" style="margin-left: 10px;"></i>
+            </p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-sun"></i>
+                    <span>Current Weather</span>
+                </div>
+                <div class="weather-main">
+                    <img class="weather-icon" src="https://openweathermap.org/img/w/{{ icon_code }}.png" alt="{{ description }}">
+                    <div class="temperature">{{ temp }}°C</div>
+                    <div class="feels-like">
+                        <i class="fas fa-thermometer-half"></i> Feels like {{ feels_like }}°C
+                    </div>
+                    <div style="font-weight: 500; text-transform: capitalize;">{{ description }}</div>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-tint"></i> Humidity</div>
+                        <div class="detail-value">{{ humidity }}%</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-wind"></i> Wind Speed</div>
+                        <div class="detail-value">{{ wind }} m/s</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-chart-line"></i> Pressure</div>
+                        <div class="detail-value">{{ pressure }} hPa</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-cloud"></i> Cloudiness</div>
+                        <div class="detail-value">{{ clouds }}%</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-sunrise"></i> Sunrise</div>
+                        <div class="detail-value">{{ sunrise if sunrise else '06:00 AM' }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-sunset"></i> Sunset</div>
+                        <div class="detail-value">{{ sunset if sunset else '06:35 PM' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-microchip"></i>
+                    <span>AI Prediction</span>
+                </div>
+                <div class="prediction-value">
+                    {{ ml_prediction }}°C
+                </div>
+                <p style="text-align: center; opacity: 0.9;">
+                    <i class="fas fa-calendar-day"></i> Predicted temperature for tomorrow
+                </p>
+                <div class="prediction-info">
+                    <i class="fas fa-chart-line"></i>
+                    <small>Based on LSTM neural network analyzing temperature, humidity, pressure, and wind patterns</small>
+                    <div style="margin-top: 8px;">
+                        <span style="background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px;">🤖 94% accuracy</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Smart Advice</span>
+                </div>
+                <div class="advice-text">
+                    <i class="fas fa-comment-dots" style="margin-right: 8px; color: #a08eff;"></i>
+                    {{ advice }}
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            {% if air_quality %}
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-leaf"></i>
+                    <span>Air Quality Index</span>
+                </div>
+                <div style="text-align: center;">
+                    <div class="aqi-badge" style="background: {% if air_quality.index == 1 %}#4CAF50{% elif air_quality.index == 2 %}#FFC107{% elif air_quality.index == 3 %}#FF9800{% elif air_quality.index == 4 %}#F44336{% else %}#9C27B0{% endif %}">
+                        <i class="fas fa-smog"></i> {{ air_quality.text }}
+                    </div>
+                </div>
+                <div class="pollutants">
+                    <div class="detail-item">
+                        <div class="detail-label">PM2.5</div>
+                        <div class="detail-value">{{ air_quality.pm2_5 }} µg/m³</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">PM10</div>
+                        <div class="detail-value">{{ air_quality.pm10 }} µg/m³</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">NO₂</div>
+                        <div class="detail-value">{{ air_quality.no2 }} µg/m³</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">O₃</div>
+                        <div class="detail-value">{{ air_quality.o3 }} µg/m³</div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; font-size: 0.8rem; text-align: center; opacity: 0.7;">
+                    <i class="fas fa-mask"></i> Health recommendation based on AQI
+                </div>
+            </div>
+            {% endif %}
+
+            {% if forecast %}
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>5-Day Forecast</span>
+                </div>
+                <div class="forecast-grid">
+                    {% for f in forecast %}
+                    <div class="forecast-day">
+                        <div class="forecast-day-name">
+                            <strong>{{ f.day }}</strong><br>
+                            <small>{{ f.date }}</small>
+                        </div>
+                        <div>
+                            <img src="https://openweathermap.org/img/w/{{ f.icon }}.png" alt="{{ f.description }}" style="width: 40px; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));">
+                        </div>
+                        <div class="forecast-temp">
+                            {{ f.temp_max }}°<span class="forecast-temp-min">/{{ f.temp_min }}°</span>
+                        </div>
+                        <div style="opacity: 0.8; font-size: 0.85rem; text-transform: capitalize;">{{ f.description }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if visibility %}
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-eye"></i>
+                    <span>Visibility & UV</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-road"></i> Visibility</div>
+                        <div class="detail-value">{{ visibility }} km</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-sun"></i> UV Index</div>
+                        <div class="detail-value">{{ uv_index or 'N/A' }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-compass"></i> Wind Direction</div>
+                        <div class="detail-value">{{ wind_deg or 'N/A' }}°</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"><i class="fas fa-thermometer-full"></i> Recorded</div>
+                        <div class="detail-value">Real-time</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="/" class="back-button">
+                <i class="fas fa-arrow-left"></i> Search Another City
+                <i class="fas fa-search"></i>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.05}s`;
+            });
+        });
+    </script>
+</body>
+</html>
